@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kodi
+Comment=Kodi em tela cheia (GPU Mali e video da VPU vendor)
+Exec=sudo -n /usr/local/sbin/tela-cheia kodi
+Icon=kodi
+Terminal=false
+Categories=AudioVideo;

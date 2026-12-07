@@ -1,0 +1,13 @@
+--- a/sound/soc/aml/m8/aml_i2s.c	2026-12-06 10:50:44.080426875 -0300
++++ b/sound/soc/aml/m8/aml_i2s.c	2026-12-06 10:50:44.140426875 -0300
+@@ -594,9 +594,7 @@
+     //  WRITE_MPEG_REG_BITS( HHI_MPLL_CNTL8, 1,14, 1);
+ #if USE_HRTIMER == 0
+ #ifndef USE_HW_TIMER
+-    prtd->timer.function = &aml_i2s_timer_callback;
+-    prtd->timer.data = (unsigned long)substream;
+-    init_timer(&prtd->timer);
++    setup_timer(&prtd->timer, aml_i2s_timer_callback, (unsigned long)substream);
+ #else
+     ret = snd_request_hw_timer(prtd);
+     if (ret < 0) {

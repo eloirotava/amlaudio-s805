@@ -1,0 +1,20 @@
+#!/bin/sh
+# tela-cheia kodi|retroarch: roda o programa em tela cheia direto no KMS
+# (GPU Mali vendor via mali-run) num terminal virtual proprio e volta ao
+# desktop quando ele fecha. O X solta a tela (DRM master) na troca de VT.
+# Chamado pelos icones do desktop via sudo (so estes dois programas).
+U=tv
+case "$1" in
+	kodi)      CMD="kodi --windowing=gbm --audio-backend=alsa"
+	           # libavcodec com v4l2-drmprime (LibreELEC), so para o Kodi: video por hardware (amv4l2w)
+	           EXTRA=LD_LIBRARY_PATH=/usr/lib/arm-linux-gnueabihf/kodi-v4l2 ;;
+	retroarch) CMD="retroarch" ;;
+	*) echo "uso: tela-cheia kodi|retroarch" >&2; exit 2 ;;
+esac
+VOLTA=$(fgconsole 2>/dev/null || echo 7)
+VT=8
+H=$(getent passwd $U | cut -d: -f6)
+openvt -c $VT -s -w -- runuser -u $U -- env -i HOME="$H" USER=$U LOGNAME=$U \
+	PATH=/usr/local/bin:/usr/bin:/bin XDG_RUNTIME_DIR=/run/user/$(id -u $U) \
+	LANG="${LANG:-C.UTF-8}" $EXTRA /usr/local/bin/mali-run $CMD
+chvt "$VOLTA"

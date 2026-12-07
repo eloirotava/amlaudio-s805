@@ -1,0 +1,21 @@
+#!/bin/sh
+# vplay ARQUIVO: video H.264 pelo decodificador vendor (amvdecw -> VD1, zero
+# copia) + audio pelo I2S vendor (amlaudiow -> HDMI). Demux/audio: ffmpeg.
+F="$1"; FF=/opt/ffmpeg
+# URL: ffmpeg do apt (/usr/bin), pois o estatico nao resolve DNS
+case "$F" in http://*|https://*) FF=/usr/bin ;; *) [ -f "$F" ] || { echo "uso: vplay ARQUIVO" >&2; exit 2; } ;; esac
+v=$($FF/ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,avg_frame_rate -of csv=p=0 "$F")
+IFS=, ; set -- $v; unset IFS
+codec=$1 w=$2 h=$3 r=$4
+[ "$codec" = h264 ] || { echo "video $codec: o S805 so decodifica H.264 aqui" >&2; exit 1; }
+trap 'pkill -P $$; exit 0' INT TERM
+fps=$(echo "$r" | awk -F/ '{ if ($2 > 0) printf "%.3f", $1/$2; else print 30 }')
+if $FF/ffprobe -v error -select_streams a:0 -show_entries stream=index -of csv=p=0 "$F" | grep -q .; then
+  $FF/ffmpeg -nostdin -v error -i "$F" -map 0:a:0 -f s16le -ar 48000 -ac 2 - |
+    aplay -q -D hw:0,0 -t raw -f S16_LE -r 48000 -c 2 &
+fi
+$FF/ffmpeg -nostdin -v error -i "$F" -map 0:v:0 -c:v copy -bsf:v h264_mp4toannexb -f h264 - |
+  vplay-es - "$w" "$h" "$fps"
+# fim (ou parada) do video: encerra o audio junto
+pkill -P $$ 2>/dev/null
+wait

@@ -1,0 +1,8 @@
+<settings version="2">
+    <!-- solta o ALSA logo (o vplay usa o mesmo hw:0,0 para o audio) -->
+    <setting id="audiooutput.streamsilence">0</setting>
+    <setting id="audiooutput.audiodevice">ALSA:hw:0,0</setting>
+    <!-- video por hardware: amv4l2w (V4L2) + libavcodec v4l2-drmprime (tela-cheia) -->
+    <setting id="videoplayer.useprimedecoder">true</setting>
+    <setting id="videoplayer.useprimedecoderforhw">true</setting>
+</settings>

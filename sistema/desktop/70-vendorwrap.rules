@@ -1,0 +1,3 @@
+# dispositivos dos drivers vendor (mali, amvdecw) para o grupo video
+KERNEL=="mali", GROUP="video", MODE="0660"
+KERNEL=="amstream*|amvideo*|amvdec*|amaudio*|tsync*|amports*", GROUP="video", MODE="0660"

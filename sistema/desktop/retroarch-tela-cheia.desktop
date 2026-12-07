@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=RetroArch
+Comment=RetroArch em tela cheia (GPU Mali vendor)
+Exec=sudo -n /usr/local/sbin/tela-cheia retroarch
+Icon=retroarch
+Terminal=false
+Categories=Game;

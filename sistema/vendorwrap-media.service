@@ -1,0 +1,12 @@
+[Unit]
+Description=GPU/video/audio vendor da Amlogic (mali r7p0, amvdecw, amlaudiow)
+After=systemd-modules-load.service systemd-udev-settle.service
+Before=display-manager.service getty.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/vendorwrap-media.sh
+
+[Install]
+WantedBy=multi-user.target
