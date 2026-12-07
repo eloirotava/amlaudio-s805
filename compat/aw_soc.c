@@ -81,7 +81,7 @@ struct clk *aw_clk_get_sys(const char *dev_id, const char *con_id)
 		c = of_clk_get_by_name(np, "pclk");
 	of_node_put(np);
 	if (IS_ERR(c))
-		pr_warn("amlaudiow: clk_get_sys(%s) sem equivalente\n", con_id ? con_id : "?");
+		pr_warn("amlaudiow: clk_get_sys(%s) has no equivalent\n", con_id ? con_id : "?");
 	return c;
 }
 
@@ -154,7 +154,7 @@ static int aw_copy(struct snd_soc_component *c, struct snd_pcm_substream *s, int
 	struct snd_pcm_runtime *rt = s->runtime;
 
 	if (!iter_is_ubuf(it)) {
-		pr_warn_once("amlaudiow: copy de buffer do kernel nao suportado\n");
+		pr_warn_once("amlaudiow: copy from kernel buffer not supported\n");
 		return -EFAULT;
 	}
 	return aw_pd->ops->copy(s, ch, bytes_to_frames(rt, pos),
@@ -260,7 +260,7 @@ static void aw_clocks_on(void)
 	int i;
 
 	if (!np) {
-		pr_warn("amlaudiow: sem no amlogic,aiu-meson8b no DT\n");
+		pr_warn("amlaudiow: no amlogic,aiu-meson8b node in DT\n");
 		return;
 	}
 	for (i = 0; i < ARRAY_SIZE(aw_clks); i++) {
@@ -275,7 +275,7 @@ static void aw_clocks_on(void)
 		aw_clks[aw_nclks++] = c;
 	}
 	of_node_put(np);
-	pr_info("amlaudiow: %d clocks do AIU ligados\n", aw_nclks);
+	pr_info("amlaudiow: %d AIU clocks enabled\n", aw_nclks);
 }
 
 static void aw_clocks_off(void)
@@ -334,7 +334,7 @@ static int __init aw_init(void)
 	aw_card.dev = &aw_pdev_card->dev;
 	ret = snd_soc_register_card(&aw_card);
 	if (ret) {
-		pr_err("amlaudiow: placa nao registrou (%d); codec %s presente?\n", ret, aw_codec);
+		pr_err("amlaudiow: card failed to register (%d); is codec %s present?\n", ret, aw_codec);
 		goto e_card;
 	}
 	pr_info("amlaudiow: aml_i2s (LibreELEC 3.10) -> %s\n", aw_codec);
@@ -372,5 +372,5 @@ static void __exit aw_exit(void)
 
 module_init(aw_init);
 module_exit(aw_exit);
-MODULE_DESCRIPTION("Audio I2S da Amlogic (LibreELEC 3.10, intocado) no Linux 7.2, saida HDMI");
+MODULE_DESCRIPTION("Amlogic I2S audio (LibreELEC 3.10, untouched) on Linux 7.2, HDMI output");
 MODULE_LICENSE("GPL");

@@ -37,7 +37,7 @@ int aw_io_init(void)
 	for (i = 0; i < ARRAY_SIZE(aw_win); i++) {
 		aw_map[i] = ioremap(aw_win[i].phys, aw_win[i].size);
 		if (!aw_map[i]) {
-			pr_err("amlaudiow: ioremap %pa falhou\n", &aw_win[i].phys);
+			pr_err("amlaudiow: ioremap %pa failed\n", &aw_win[i].phys);
 			return -ENOMEM;
 		}
 	}
